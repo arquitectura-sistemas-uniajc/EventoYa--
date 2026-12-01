@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="mw7l5Bl0cq7hoHTazSBl">
+    <mxGraphModel dx="1262" dy="1074" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="usr" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Usuario / Organizador&lt;/b&gt;&lt;br&gt;[Persona]" vertex="1">
+          <mxGeometry height="90" width="170" x="40" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="proxy" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;Proxy Inverso / Web&lt;/b&gt;&lt;br&gt;[Nginx]&lt;br&gt;&lt;br&gt;Sirve interfaz estática y enruta tráfico HTTP" vertex="1">
+          <mxGeometry height="110" width="210" x="300" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1ba1e2;fontColor=#ffffff;strokeColor=#006EAF;" value="&lt;b&gt;API Backend EventoYa&lt;/b&gt;&lt;br&gt;[Node.js / Express]&lt;br&gt;&lt;br&gt;Lógica de negocio, reservas, idempotencia y autenticación" vertex="1">
+          <mxGeometry height="110" width="230" x="610" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;Base de Datos Relacional&lt;/b&gt;&lt;br&gt;[PostgreSQL 15]&lt;br&gt;&lt;br&gt;Almacena usuarios, eventos, inventario y órdenes" vertex="1">
+          <mxGeometry height="130" width="190" x="930" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="c2e1" edge="1" parent="1" source="usr" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="proxy" value="Peticiones web [HTTP/80]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2e2" edge="1" parent="1" source="proxy" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="api" value="Rutas /api/* [HTTP/JSON TCP/3000]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2e3" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="db" value="Consultas transaccionales [SQL TCP/5432]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

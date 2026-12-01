@@ -1,22 +1,19 @@
 # EventoYa — Arquitectura y Despliegue
 
-Plataforma de gestión de eventos y venta/reserva de boletas de **EventoYa**, diseñada como un monolito modular contenerizado con orquestación mediante **Docker Compose** y despliegue en **AWS** (`t3.micro` en VPC `10.0.0.0/16`).
+Plataforma web para la gestión de eventos y venta/reserva de boletas de **EventoYa**, diseñada como un monolito modular contenerizado con orquestación mediante **Docker Compose** y desplegada en **AWS** (`t3.micro` en `us-east-2`, VPC `vpc-07f3b17032e736cd0`).
+
+## Integrante
+
+- Daniel Ramiro Imbachi Girón (`@DANIEL98dr`)
 
 ## Arquitectura del Sistema
 
-- **Proxy inverso y balanceo:** Nginx (`eventoya_proxy`) exponiendo el puerto `80` (`HTTP`).
-- **Aplicación backend:** Dos réplicas de la API en Node.js y Express (`eventoya_api_1` y `eventoya_api_2`) en el puerto interno `3000`.
-- **Caché e idempotencia:** Redis 7 (`eventoya_cache`, puerto interno `6379`) bajo patrón *Cache-Aside* (TTL de 30 s) y control de claves de idempotencia.
-- **Persistencia transaccional:** PostgreSQL 15 (`eventoya_db`, puerto interno `5432`) con restricciones de integridad y volumen persistente.
-- **Aislamiento de red:** Red interna aislada (`backend_net` con `internal: true`) sin exponer puertos de API, caché o base de datos al host ni a Internet.
+- **Proxy inverso:** Nginx (`eventoya_proxy`) exponiendo el puerto `80` (`HTTP`).
+- **Aplicación backend:** API REST en Node.js y Express (`eventoya_api`) en el puerto interno `3000`.
+- **Persistencia transaccional:** PostgreSQL 15 (`eventoya_db`) en el puerto interno `5432` con restricciones de integridad y volumen persistente.
+- **Aislamiento de red:** Red interna de contenedores sin exposición pública de la API (`:3000`) ni de la base de datos (`:5432`), controlada mediante el Security Group `sg-0eeed61cd7c19354d`.
 
 ![Diagrama de Red de EventoYa](docs/arquitectura/red.png)
-
-## Integrantes del Equipo
-
-- Daniel Ramiro Imbachi Girón
-- [Nombre completo del integrante 2]
-- [Nombre completo del integrante 3]
 
 ## Documentación del Repositorio
 
@@ -24,22 +21,24 @@ Plataforma de gestión de eventos y venta/reserva de boletas de **EventoYa**, di
 - **Decisiones de Arquitectura (ADR):**
   - [ADR-001: Monolito modular y despliegue único](docs/adr/ADR-001-monolito-modular-despliegue-unico.md)
   - [ADR-002: Idempotencia y control de concurrencia en boletas](docs/adr/ADR-002-idempotencia-y-control-concurrencia-boletas.md)
-  - [ADR-003: Caché en memoria con Redis 7 para disponibilidad de eventos](docs/adr/ADR-003-cache-redis-disponibilidad-eventos.md)
-- **Arquitectura C4 y Red:**
-  - [Diagrama C4 Nivel 1 — Contexto](docs/arquitectura/c4-nivel-1.md) ([PNG](docs/arquitectura/c4-nivel-1.png))
-  - [Diagrama C4 Nivel 2 — Contenedores](docs/arquitectura/c4-nivel-2.md) ([PNG](docs/arquitectura/c4-nivel-2.png))
-  - [Diagrama C4 Nivel 3 — Componentes](docs/arquitectura/c4-nivel-3.md) ([PNG](docs/arquitectura/c4-nivel-3.png))
-  - [Plan de Red en AWS](docs/arquitectura/red.md)
+  - [ADR-003: Caché en memoria con Redis para disponibilidad de eventos](docs/adr/ADR-003-cache-redis-disponibilidad-eventos.md)
+- **Arquitectura C4 y Red (Draw.io + PNG + Documentación):**
+  - **C1 — Contexto:** [c1-contexto.drawio](docs/arquitectura/c1-contexto.drawio) | [c1-contexto.png](docs/arquitectura/c1-contexto.png) | [c4-nivel-1.md](docs/arquitectura/c4-nivel-1.md)
+  - **C2 — Contenedores:** [c2-contenedores.drawio](docs/arquitectura/c2-contenedores.drawio) | [c2-contenedores.png](docs/arquitectura/c2-contenedores.png) | [c4-nivel-2.md](docs/arquitectura/c4-nivel-2.md)
+  - **C3 — Componentes:** [c3-componentes.drawio](docs/arquitectura/c3-componentes.drawio) | [c3-componentes.png](docs/arquitectura/c3-componentes.png) | [c4-nivel-3.md](docs/arquitectura/c4-nivel-3.md)
+  - **Plan de Red en AWS:** [red.drawio](docs/arquitectura/red.drawio) | [red.png](docs/arquitectura/red.png) | [red.md](docs/arquitectura/red.md)
   - [Arquitectura de Red, Puertos y Seguridad](docs/arquitectura/red-y-seguridad-aws.md)
   - [Infraestructura](docs/arquitectura/infraestructura.md)
   - [Hoja de Estimación](docs/arquitectura/hoja-de-estimacion.md)
 - **Despliegue y Evidencias:**
-  - [Despliegue en AWS (Taller Hito 1)](docs/despliegue/taller-despliegue.md)
   - [Registro de Despliegue y Recursos](docs/despliegue.md)
+  - [Taller de Despliegue en AWS](docs/despliegue/taller-despliegue.md)
+  - **Diagrama de Despliegue:** [despliegue.drawio](docs/despliegue/despliegue.drawio) | [despliegue.png](docs/despliegue/despliegue.png)
   - [Carpeta de Evidencias](evidencias/)
 
 ## Ejecución Local con Docker Compose
 
 ```bash
+cp .env.example .env
 docker compose up -d --build
 docker compose ps

@@ -1,0 +1,40 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="mw7l5Bl0cq7hoHTazSBl">
+    <mxGraphModel dx="1262" dy="1074" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="net" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;Internet / Usuarios&lt;/b&gt;" vertex="1">
+          <mxGeometry height="80" width="150" x="30" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="vpc" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="&lt;b&gt;VPC vpc-07f3b17032e736cd0 (172.31.0.0/16 - us-east-2)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="420" width="840" x="250" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="igw" parent="vpc" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;Internet Gateway&lt;/b&gt;&lt;br&gt;igw-063f6b71b5b60ce5c" vertex="1">
+          <mxGeometry height="80" width="160" x="30" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="rtb" parent="vpc" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;Tabla de Rutas&lt;/b&gt;&lt;br&gt;rtb-0bf2c6af1a426889e&lt;br&gt;0.0.0.0/0 -&amp;gt; IGW" vertex="1">
+          <mxGeometry height="80" width="170" x="230" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="sg" parent="vpc" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;SG sg-0eeed61cd7c19354d&lt;/b&gt;&lt;br&gt;Permite: TCP/80, TCP/22&lt;br&gt;Bloquea: TCP/3000, TCP/5432" vertex="1">
+          <mxGeometry height="100" width="190" x="440" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="dbn" parent="vpc" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Red Interna Docker&lt;/b&gt;&lt;br&gt;API (:3000) + PostgreSQL (:5432)&lt;br&gt;Sin camino desde Internet" vertex="1">
+          <mxGeometry height="100" width="160" x="660" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="re2" edge="1" parent="vpc" source="igw" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="rtb" value="Enruta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="re3" edge="1" parent="vpc" source="rtb" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="sg" value="Filtra tráfico">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="re4" edge="1" parent="vpc" source="sg" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="dbn" value="Tráfico interno">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="re1" edge="1" parent="1" source="net" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="igw" value="HTTP :80 / SSH :22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
