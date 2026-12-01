@@ -3,42 +3,34 @@
 > **Regla clave:** Una subred es pública por su ruta hacia el **Internet Gateway (IGW)**, no por su nombre.
 
 ## 1. Direccionamiento y Segmentación en VPC
-* **VPC del proyecto:** Bloque CIDR `10.0.0.0/16` (65.536 direcciones IP disponibles para crecer), IPv6 deshabilitado (`No`) y *Tenancy* `Default`.
-* **Subred Pública (`10.0.1.0/24`):**
-  * **Ruta de salida:** `0.0.0.0/0` hacia el **Internet Gateway (IGW)**.
-  * **Propósito:** Albergar la instancia EC2 (`t3.micro`, Ubuntu 24.04 LTS) con IP pública autoasignada donde corre el proxy inverso (`Nginx`, puerto `80`) y la administración remota (`SSH`, puerto `22`).
-* **Subred Privada (`10.0.2.0/24`):**
-  * **Ruta hacia Internet:** Sin ruta directa al Internet Gateway.
-  * **Propósito:** Segmentar los servicios internos y datos (`PostgreSQL 15` en `5432/tcp`, `Redis 7` en `6379/tcp` y réplicas internas de la API en `3000/tcp`). En el despliegue mínimo en una sola EC2, la red interna de Docker (`eventoya_backend_net` con `internal: true`) aísla el tráfico entre contenedores sin publicar puertos internos al host ni a Internet.
+- **Región y VPC real:** Región `us-east-2` (Ohio), VPC `vpc-07f3b17032e736cd0` con bloque CIDR `172.31.0.0/16`, tabla de enrutamiento `rtb-0bf2c6af1a426889e` y puerta de enlace a Internet `igw-063f6b71b5b60ce5c`.
+- **Subredes en la VPC:** Cuenta con tres subredes distribuidas en zonas de disponibilidad de `us-east-2` (`us-east-2a`, `us-east-2b` y `us-east-2c`, incluyendo `subnet-080e0dbbd63f5c787`) con ruta `0.0.0.0/0` hacia `igw-063f6b71b5b60ce5c`.
+- **Instancia EC2 (`eventoya-server`):** Instancia `i-03f3aca5b7ded23a9` (`t3.micro`) con IPv4 pública probada `18.219.41.3` (dinámica al encender/detener), donde corre el proxy inverso `eventoya_proxy` (`Nginx`, puerto `80`).
+- **Aislamiento de API y Base de Datos:** Los servicios internos (`eventoya_api` en `:3000` y `eventoya_db` en `:5432`) corren en Docker Compose sin exponer sus puertos al tráfico público de Internet, comprobado con timeout en `:3000` y `TcpTestSucceeded : False` en `:5432`.
 
 ## 2. Diagrama del Plan de Red
 
 ```mermaid
 flowchart LR
     Internet["Internet / Usuarios"]
-    Admin["Administrador (IP Pública)"]
+    Admin["Administrador"]
 
-    subgraph VPC["VPC EventoYa (10.0.0.0/16)"]
-        IGW["Internet Gateway (IGW)"]
+    subgraph VPC["VPC vpc-07f3b17032e736cd0 (172.31.0.0/16 - us-east-2)"]
+        IGW["IGW igw-063f6b71b5b60ce5c"]
+        RTB["Tabla de rutas rtb-0bf2c6af1a426889e"]
 
-        subgraph PubSub["Subred Pública (10.0.1.0/24)"]
-            EC2["EC2 Ubuntu 24.04 (t3.micro)"]
-            Proxy["Nginx Proxy (:80)"]
+        subgraph Subnets["Subredes VPC (us-east-2a / 2b / 2c)"]
+            EC2["EC2 i-03f3aca5b7ded23a9 (t3.micro)"]
+            Proxy["eventoya_proxy / Nginx (:80)"]
         end
 
-        subgraph PrivSub["Subred Privada / Red Interna Aislada"]
-            API1["API Node/Express #1 (:3000)"]
-            API2["API Node/Express #2 (:3000)"]
-            Redis["Redis 7 Caché (:6379)"]
-            DB["PostgreSQL 15 BD (:5432)"]
+        subgraph DockerNet["Red Interna de Contenedores (Sin exposición pública)"]
+            API["eventoya_api (:3000)"]
+            DB["eventoya_db (:5432)"]
         end
     end
 
-    Internet -->|"HTTP TCP/80 (0.0.0.0/0)"| IGW --> Proxy
-    Admin -->|"SSH TCP/22 (Solo IP Admin)"| IGW --> EC2
-    Proxy -->|"HTTP/JSON TCP/3000"| API1
-    Proxy -->|"HTTP/JSON TCP/3000"| API2
-    API1 <-->|"TCP/6379"| Redis
-    API2 <-->|"TCP/6379"| Redis
-    API1 <-->|"TCP/5432"| DB
-    API2 <-->|"TCP/5432"| DB
+    Internet -->|"HTTP TCP/80 (SG sg-0eeed61cd7c19354d)"| IGW --> RTB --> Proxy
+    Admin -->|"SSH TCP/22 (SG sg-0eeed61cd7c19354d)"| IGW --> RTB --> EC2
+    Proxy -->|"HTTP interno TCP/3000"| API
+    API -->|"TCP/5432 interno"| DB
